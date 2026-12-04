@@ -100,6 +100,7 @@ if ! cat > "$TMP_SCRIPT" <<EOF
 #SBATCH --nodes=${NODES}
 #SBATCH --ntasks=${MPI_PROCESSES}
 #SBATCH --ntasks-per-node=${CORES_PER_NODE}
+#SBATCH --cpus-per-task=1
 #SBATCH --partition=${QUEUE}
 
 echo "Starting GPAW job \$SLURM_JOB_ID at \$(date)"
@@ -126,16 +127,20 @@ if ! source /home/liqh/soft/toolchain/GPAW/install/setup; then
 fi
 
 export OMPI_MCA_btl="^openib"
-unset OMP_NUM_THREADS
+export OMP_NUM_THREADS=1
 
 if ! command -v gpaw >/dev/null 2>&1; then
     echo "Error: gpaw is unavailable after loading the GPAW environment." >&2
     exit 1
 fi
+if ! command -v mpirun >/dev/null 2>&1; then
+    echo "Error: mpirun is unavailable after loading the GPAW environment." >&2
+    exit 1
+fi
 
 cd ${INPUT_DIR_Q} || exit 1
 
-gpaw python ${INPUT_NAME_Q} > ${OUTPUT_FILE_Q}
+mpirun -n ${MPI_PROCESSES} gpaw -T python ${INPUT_NAME_Q} > ${OUTPUT_FILE_Q}
 STATUS=\$?
 
 echo "GPAW job \$SLURM_JOB_ID finished with status \$STATUS at \$(date)"
