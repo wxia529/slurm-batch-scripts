@@ -126,7 +126,7 @@ if ! source /home/liqh/soft/toolchain/GPAW/install/setup; then
 fi
 
 export OMPI_MCA_btl="^openib"
-export OMP_NUM_THREADS=1
+unset OMP_NUM_THREADS
 
 if ! command -v gpaw >/dev/null 2>&1; then
     echo "Error: gpaw is unavailable after loading the GPAW environment." >&2
