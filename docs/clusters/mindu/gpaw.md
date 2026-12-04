@@ -13,7 +13,7 @@
 7. 分区支持简写：`s`、`c`、`h`；默认使用 `small`。作为第二个参数的 `h` 表示 `highio`；只有第一个参数是 `-h` 或 `--help` 时才显示帮助
 8. 支持指定节点数，默认使用 1 个节点；节点数必须是正整数
 9. 每个节点固定申请 32 个任务，任务总数等于节点数乘以 32，并显式设置 `--ntasks-per-node=32`
-10. 固定设置 `OMP_NUM_THREADS=1`，并设置 `OMPI_MCA_btl=^openib`。脚本不设置或清除 `MKL_*`、`OPENBLAS_*`、`KMP_*`
+10. 在加载 GPAW 环境之后执行 `unset OMP_NUM_THREADS`，并设置 `OMPI_MCA_btl=^openib`。脚本不设置 `OMP_NUM_THREADS`，也不设置或清除 `MKL_*`、`OPENBLAS_*`、`KMP_*`
 11. 不调用 `mpirun` 或 `srun`。计算命令是 `gpaw python <输入文件名> > log`
 12. 作业在输入文件所在目录中运行。Slurm 作业名称使用输入文件名去掉扩展名后的名称
 13. GPAW 标准输出覆盖写入该目录中的 `log`；标准错误留给 Slurm 的 `slurm-<jobid>.out`。GPAW 自己写出的结果文件也在该目录
