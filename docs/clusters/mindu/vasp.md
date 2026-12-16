@@ -12,14 +12,14 @@
 4. 支持三个分区：`small`、`community`、`highio`
 5. 分区支持简写：`s`、`c`、`h`
 6. 默认使用 `small` 分区
-7. 支持指定节点数，默认使用 1 个节点；节点数必须是正整数
+7. 支持指定节点数，默认使用 1 个节点；节点数必须是正整数；`highio` 分区最多只能使用 1 个节点
 8. 每个节点固定使用 32 个核心
 9. MPI 进程总数等于节点数乘以 32
 10. Slurm 作业名称使用当前任务目录名称
 
 ## VASP 版本和运行类型
 
-VASP 版本固定为 `6.6.1-vtst-sol-cp-pro`。第三个参数只用于选择运行类型，默认值为 `std`。
+`small` 和 `community` 分区使用 `6.6.1-vtst-sol-cp-pro`；`highio` 分区使用不含 HDF5 的 `6.6.1-vtst-sol-cp-pro-NoHDF5`。第三个参数只用于选择运行类型，默认值为 `std`。
 
 | 参数 | 运行程序 |
 | --- | --- |
@@ -31,13 +31,17 @@ VASP 版本固定为 `6.6.1-vtst-sol-cp-pro`。第三个参数只用于选择运
 
 ## 运行环境
 
-1. VASP 程序目录固定为 `/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/bin`
+1. VASP 程序目录按分区固定：
+   - `small`、`community`：`/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/bin`
+   - `highio`：`/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro-NoHDF5/bin`
 2. 启动作业前必须覆盖原有的 `PATH` 和 `LD_LIBRARY_PATH`，不能在原环境后追加
 3. `PATH` 固定重建为：
 
    ```text
-   /slurm/bin:/slurm/sbin:/bin:/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/usr/local/sbin:/home/liqh/soft/vaspkit.1.5.1/bin:/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/bin
+   /slurm/bin:/slurm/sbin:/bin:/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/usr/local/sbin:/home/liqh/soft/vaspkit.1.5.1/bin:<VASP 程序目录>
    ```
+
+   `small` 和 `community` 的 `<VASP 程序目录>` 为 `/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/bin`，`highio` 为 `/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro-NoHDF5/bin`。
 
 4. `LD_LIBRARY_PATH` 固定重建为：
 
@@ -45,7 +49,9 @@ VASP 版本固定为 `6.6.1-vtst-sol-cp-pro`。第三个参数只用于选择运
    /slurm/lib:/lib64:/usr/lib64:/usr/local/lib64
    ```
 
-5. 完成上述环境重建后，再加载 VASP 安装目录中的环境文件 `/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/env.sh`
+5. 完成上述环境重建后，再加载对应 VASP 安装目录中的环境文件：
+   - `small`、`community`：`/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/env.sh`
+   - `highio`：`/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro-NoHDF5/env.sh`
 6. 使用 `mpirun -n <MPI 进程总数> <运行程序>` 启动作业
 
 ## 输出和提交记录
@@ -69,5 +75,5 @@ myvasp.sh
 myvasp.sh community
 myvasp.sh h 2
 myvasp.sh small 2 gam
-myvasp.sh highio 4 ncl
+myvasp.sh highio ncl
 ```

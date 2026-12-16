@@ -26,7 +26,7 @@ Queue:
   h | highio
 
 Nodes:
-  Positive integer; default: 1
+  Positive integer; default: 1; highio supports only 1 node
 
 Type:
   std              default
@@ -38,7 +38,7 @@ Examples:
   myvasp.sh community
   myvasp.sh h 2
   myvasp.sh small 2 gam
-  myvasp.sh highio 4 ncl
+  myvasp.sh highio ncl
 Options: -h, --help    Show this help and exit without submitting a job.
 EOF
 }
@@ -77,6 +77,10 @@ esac
 NODES=${2:-1}
 if [[ ! "$NODES" =~ ^[1-9][0-9]*$ ]]; then
     echo "Error: Nodes must be a positive integer: $NODES" >&2
+    exit 1
+fi
+if [[ "$QUEUE" == "highio" && "$NODES" -ne 1 ]]; then
+    echo "Error: The highio partition supports only 1 node: $NODES" >&2
     exit 1
 fi
 
@@ -130,8 +134,13 @@ JOB_NAME=$(basename -- "$TASK_DIR")
 VASP_COMMAND="vasp_${VASP_TYPE}"
 OUTPUT_FILE="log"
 ERROR_FILE="vasp.err"
-VASP_BIN="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/bin"
-TOOLCHAIN_ENV="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/env.sh"
+if [[ "$QUEUE" == "highio" ]]; then
+    VASP_BIN="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro-NoHDF5/bin"
+    TOOLCHAIN_ENV="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro-NoHDF5/env.sh"
+else
+    VASP_BIN="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/bin"
+    TOOLCHAIN_ENV="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/env.sh"
+fi
 
 printf -v TASK_DIR_Q '%q' "$TASK_DIR"
 
