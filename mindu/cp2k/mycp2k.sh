@@ -118,7 +118,7 @@ if ! source /home/liqh/soft/cp2k/latest/install/cp2k_env; then
     exit 1
 fi
 
-if ! source /home/liqh/soft/ucx/1.20.1-gcc13.4/env.sh; then
+if ! source /share/soft/ucx/1.20.1-gcc13.4/env.sh; then
     echo "Error: Failed to load the UCX environment." >&2
     exit 1
 fi
