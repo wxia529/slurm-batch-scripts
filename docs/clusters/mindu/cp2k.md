@@ -20,13 +20,13 @@
 14. `PATH` 固定重建为：
 
     ```text
-    /slurm/bin:/slurm/sbin:/bin:/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/usr/local/sbin:/home/liqh/soft/cp2k/latest/exe/bin
+    /slurm/bin:/slurm/sbin:/bin:/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/usr/local/sbin:/home/liqh/soft/cp2k/latest/install/bin
     ```
 
 15. `LD_LIBRARY_PATH` 固定重建为：
 
     ```text
-    /slurm/lib:/lib64:/usr/lib64:/usr/local/lib64:/home/liqh/soft/cp2k/latest/exe/lib64
+    /slurm/lib:/lib64:/usr/lib64:/usr/local/lib64:/home/liqh/soft/cp2k/latest/install/lib
     ```
 
 16. 完成上述环境重建后，按照以下顺序加载环境文件：
