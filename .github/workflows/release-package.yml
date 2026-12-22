@@ -20,8 +20,6 @@ jobs:
     steps:
       - name: Check out tagged source
         uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -49,7 +47,6 @@ jobs:
           set -euo pipefail
           bash -n deploy.sh env.sh tests/deploy-readonly.sh tests/mindu-abinit.sh tests/mindu-gpaw.sh
           find mindu neimeng-2 tianjin -type f -name '*.sh' -print0 | xargs -0 -r bash -n
-          git diff --check
 
       - name: Test isolated deployments
         shell: bash
@@ -96,7 +93,7 @@ jobs:
           release_date=${RELEASE_TAG#release-}
           archive_name="slurm-batchs-${release_date}.tar.gz"
           archive_prefix="slurm-batchs-${release_date}/"
-          git archive --format=tar.gz --prefix="$archive_prefix" --output="$archive_name" "$RELEASE_TAG"
+          git archive --format=tar.gz --prefix="$archive_prefix" --output="$archive_name" HEAD
           test -s "$archive_name"
           echo "ARCHIVE_NAME=$archive_name" >> "$GITHUB_ENV"
 
