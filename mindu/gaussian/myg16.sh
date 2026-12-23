@@ -110,11 +110,7 @@ echo "Requested CPU cores: \$SLURM_CPUS_PER_TASK"
 ulimit -s unlimited
 
 # Gaussian 环境
-export g16root=/share/soft/gaussian/G16C01AVX
-
-# 避免 g16.profile 中未定义的 PERLLIB 触发错误
-set +u
-if ! source "\${g16root}/g16/bsd/g16.profile"; then
+if ! source /home/liqh/soft/gaussian/env.sh; then
     echo "Error: Failed to load the Gaussian environment." >&2
     exit 1
 fi

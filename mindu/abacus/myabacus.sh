@@ -1,0 +1,184 @@
+#!/usr/bin/env bash
+
+# Usage:
+#   myabacus.sh [queue] [nodes]
+#
+# Queue:
+#   s / small       default
+#   c / community
+#   h / highio
+
+set -u
+
+usage() {
+    cat <<'EOF'
+Usage:
+  myabacus.sh [queue] [nodes]
+
+Queue:
+  s | small        default
+  c | community
+  h | highio
+
+Nodes:
+  Positive integer; default: 1
+
+Run from an ABACUS calculation directory containing INPUT.
+
+Examples:
+  myabacus.sh
+  myabacus.sh community
+  myabacus.sh h 2
+Options: -h, --help    Show this help and exit without submitting a job.
+EOF
+}
+
+if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
+    usage
+    exit 0
+fi
+
+if (( $# > 2 )); then
+    echo "Error: Too many arguments." >&2
+    usage
+    exit 1
+fi
+
+if [[ ! -f "INPUT" ]]; then
+    echo "Error: ABACUS INPUT file does not exist in the current directory." >&2
+    exit 1
+fi
+
+case "${1:-}" in
+    s|small)
+        QUEUE="small"
+        ;;
+    c|community)
+        QUEUE="community"
+        ;;
+    h|highio)
+        QUEUE="highio"
+        ;;
+    "")
+        QUEUE="small"
+        ;;
+    *)
+        echo "Error: Unknown queue: $1" >&2
+        usage
+        exit 1
+        ;;
+esac
+
+NODES=${2:-1}
+if [[ ! "$NODES" =~ ^[1-9][0-9]*$ ]]; then
+    echo "Error: Nodes must be a positive integer: $NODES" >&2
+    exit 1
+fi
+
+CORES_PER_NODE=32
+MPI_PROCESSES=$((NODES * CORES_PER_NODE))
+TASK_DIR=$(pwd -P)
+JOB_NAME="ABACUS"
+OUTPUT_FILE="log"
+ERROR_FILE="abacus.err"
+
+printf -v TASK_DIR_Q '%q' "$TASK_DIR"
+printf -v OUTPUT_FILE_Q '%q' "$OUTPUT_FILE"
+printf -v ERROR_FILE_Q '%q' "$ERROR_FILE"
+
+TMP_SCRIPT="${PWD}/myabacus-tmp"
+
+cat > "$TMP_SCRIPT" <<EOF
+#!/usr/bin/env bash
+#SBATCH --job-name=${JOB_NAME}
+#SBATCH --nodes=${NODES}
+#SBATCH --ntasks=${MPI_PROCESSES}
+#SBATCH --ntasks-per-node=${CORES_PER_NODE}
+#SBATCH --cpus-per-task=1
+#SBATCH --partition=${QUEUE}
+
+echo "Starting ABACUS job \$SLURM_JOB_ID at \$(date)"
+echo "SLURM_SUBMIT_DIR: \$SLURM_SUBMIT_DIR"
+echo "Running on node(s): \$SLURM_NODELIST"
+echo "Requested MPI processes: \$SLURM_NTASKS"
+
+ulimit -s unlimited
+
+if ! source /home/liqh/soft/abacus/env.sh; then
+    echo "Error: Failed to load the ABACUS environment." >&2
+    exit 1
+fi
+
+export OMPI_MCA_btl="^openib"
+export OMP_NUM_THREADS=1
+
+if ! command -v abacus >/dev/null 2>&1 || ! command -v mpirun >/dev/null 2>&1; then
+    echo "Error: abacus and mpirun must be available after loading the ABACUS environment." >&2
+    exit 1
+fi
+
+if [[ "\$SLURM_JOB_PARTITION" == "highio" ]]; then
+    export TMPDIR="\${HOME}/tmp/\${SLURM_JOB_ID}"
+    if ! mkdir -p "\$TMPDIR"; then
+        echo "Error: Cannot create TMPDIR: \$TMPDIR" >&2
+        exit 1
+    fi
+    export OMPI_MCA_orte_tmpdir_base="\$TMPDIR"
+fi
+
+cd ${TASK_DIR_Q} || exit 1
+mpirun -n ${MPI_PROCESSES} abacus > ${OUTPUT_FILE_Q} 2> ${ERROR_FILE_Q}
+STATUS=\$?
+
+echo "ABACUS job \$SLURM_JOB_ID finished with status \$STATUS at \$(date)"
+exit \$STATUS
+EOF
+
+chmod 700 "$TMP_SCRIPT"
+
+if ! bash -n "$TMP_SCRIPT"; then
+    echo "Error: Generated Slurm script has a syntax error." >&2
+    exit 1
+fi
+
+echo "ABACUS directory : $TASK_DIR"
+echo "ABACUS output    : $TASK_DIR/$OUTPUT_FILE"
+echo "ABACUS error     : $TASK_DIR/$ERROR_FILE"
+echo "Slurm            : slurm-<jobid>.out"
+echo "Queue            : $QUEUE"
+echo "Nodes            : $NODES"
+echo "MPI processes    : $MPI_PROCESSES"
+
+if ! command -v sbatch >/dev/null 2>&1; then
+    echo "Error: sbatch command not found." >&2
+    exit 1
+fi
+
+if ! command -v flock >/dev/null 2>&1; then
+    echo "Error: flock command not found; cannot safely update Batch.log." >&2
+    exit 1
+fi
+
+if ! SBATCH_OUTPUT=$(sbatch --parsable "$TMP_SCRIPT"); then
+    echo "Error: ABACUS job submission failed." >&2
+    exit 1
+fi
+
+JOB_ID=${SBATCH_OUTPUT%%;*}
+if [[ -z "$JOB_ID" ]]; then
+    echo "Error: Slurm accepted the job but returned no Job ID." >&2
+    exit 1
+fi
+
+TIMESTAMP=$(date '+%Y-%m-%d %H:%M:%S')
+BATCH_LOG="${TASK_DIR}/Batch.log"
+RECORD="${TIMESTAMP} | ABACUS | job_id=${JOB_ID} | job=${JOB_NAME} | partition=${QUEUE} | nodes=${NODES} | processes=${MPI_PROCESSES} | directory=${TASK_DIR} | input=INPUT | output=${OUTPUT_FILE}"
+
+if ! (
+    flock -x 9 || exit 1
+    printf '%s\n' "$RECORD" >&9
+) 9>> "$BATCH_LOG"; then
+    echo "警告：作业已提交，但写入 Batch.log 失败。Job ID: ${JOB_ID}" >&2
+fi
+
+echo "Submitted batch job ${JOB_ID}"

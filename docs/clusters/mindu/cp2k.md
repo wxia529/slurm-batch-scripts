@@ -16,25 +16,10 @@
 10. 通过 `PATH` 检查并使用命令名 `cp2k.psmp`，不构造 CP2K 可执行文件的绝对路径
 11. 标准输出写入与输入文件同名的 `.out` 文件
 12. 标准错误写入 `cp2k.err`
-13. 加载 CP2K 环境前必须覆盖原有的 `PATH` 和 `LD_LIBRARY_PATH`，不能在用户原环境后追加
-14. `PATH` 固定重建为：
-
-    ```text
-    /slurm/bin:/slurm/sbin:/bin:/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/usr/local/sbin:/home/liqh/soft/cp2k/latest/install/bin
-    ```
-
-15. `LD_LIBRARY_PATH` 固定重建为：
-
-    ```text
-    /slurm/lib:/lib64:/usr/lib64:/usr/local/lib64:/home/liqh/soft/cp2k/latest/install/lib
-    ```
-
-16. 完成上述环境重建后，按照以下顺序加载环境文件：
-    1. CP2K：`/home/liqh/soft/cp2k/latest/install/cp2k_env`
-    2. UCX：`/share/soft/ucx/1.20.1-gcc13.4/env.sh`
-17. 固定设置 `OMPI_MCA_pml=ucx` 和 `OMPI_MCA_btl=^openib`
-18. 使用 `mpirun -n <MPI 进程总数> cp2k.psmp <输入文件>` 启动作业
-19. Slurm 成功接收作业后，按照集群通用格式追加输入目录中的 `Batch.log`
+13. 固定设置 `OMPI_MCA_pml=ucx` 和 `OMPI_MCA_btl=^openib`
+14. `highio` 分区使用 `${HOME}/tmp/${SLURM_JOB_ID}` 作为 `TMPDIR` 和 `OMPI_MCA_orte_tmpdir_base`，启动时自动创建
+15. 使用 `mpirun -n <MPI 进程总数> cp2k.psmp <输入文件>` 启动作业
+16. Slurm 成功接收作业后，按照集群通用格式追加输入目录中的 `Batch.log`
 
 ## 调用方式
 

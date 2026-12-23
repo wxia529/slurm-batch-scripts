@@ -43,8 +43,7 @@ ERROR_FILE="orca.err"
 CORES_PER_NODE=48
 TASKS=$((NODES * CORES_PER_NODE))
 PARTITION="p1"
-ORCA_HOME="/data/home/liqh/soft/orca/6.1.1"
-OPENMPI_HOME="/data/home/liqh/soft/openmpi/4.1.8-gcc8.5"
+ORCA_ENV="/data/home/liqh/soft/orca/env.sh"
 
 printf -v INPUT_DIR_Q '%q' "$INPUT_DIR"
 printf -v INPUT_NAME_Q '%q' "$INPUT_NAME"
@@ -67,22 +66,20 @@ echo "Running on node(s): \$SLURM_NODELIST"
 echo "Requested tasks: \$SLURM_NTASKS"
 ulimit -s unlimited
 
-export PATH=${ORCA_HOME}:${OPENMPI_HOME}/bin:/data/home/liqh/.local/bin:/data/home/liqh/bin:/usr/share/Modules/bin:/usr/lpp/mmfs/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
-export LD_LIBRARY_PATH=${ORCA_HOME}:${OPENMPI_HOME}/lib:/usr/local/lib64:/usr/local/lib:/usr/lib64:/usr/lib:/lib64:/lib
 export OMPI_MCA_pml=ucx
 export OMPI_MCA_btl=^openib
 
-if [[ ! -x "${ORCA_HOME}/orca" ]]; then
-    echo "Error: ORCA executable is unavailable: ${ORCA_HOME}/orca" >&2
+if ! source "${ORCA_ENV}"; then
+    echo "Error: Failed to load the ORCA environment: ${ORCA_ENV}" >&2
     exit 1
 fi
-if [[ ! -x "${OPENMPI_HOME}/bin/mpirun" ]]; then
-    echo "Error: OpenMPI executable is unavailable: ${OPENMPI_HOME}/bin/mpirun" >&2
+if [[ ! -x "\${ORCA_EXECUTABLE:-}" ]]; then
+    echo "Error: ORCA executable is unavailable after loading ${ORCA_ENV}." >&2
     exit 1
 fi
 
 cd ${INPUT_DIR_Q} || exit 1
-${ORCA_HOME}/orca ${INPUT_NAME_Q} > ${LOG_FILE_Q} 2> ${ERROR_FILE_Q}
+"\${ORCA_EXECUTABLE}" ${INPUT_NAME_Q} > ${LOG_FILE_Q} 2> ${ERROR_FILE_Q}
 STATUS=\$?
 echo "ORCA job \$SLURM_JOB_ID finished with status \$STATUS at \$(date)"
 exit \$STATUS

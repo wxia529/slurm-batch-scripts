@@ -112,9 +112,6 @@ echo "Requested MPI processes: \$SLURM_NTASKS"
 
 ulimit -s unlimited
 
-export PATH=/slurm/bin:/slurm/sbin:/bin:/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/usr/local/sbin
-export LD_LIBRARY_PATH=/slurm/lib:/lib64:/usr/lib64:/usr/local/lib64
-
 if ! source /home/liqh/soft/openmx/env.sh; then
     echo "Error: Failed to load the OpenMX environment." >&2
     exit 1

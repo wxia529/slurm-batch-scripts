@@ -47,7 +47,6 @@ OUTPUT_FILE="${JOB_NAME}.log"
 CORES_PER_NODE=48
 MPI_PROCESSES=$((NODES * CORES_PER_NODE))
 PARTITION="p1"
-QE_HOME="/data/home/liqh/soft/QE/qe-7.6"
 QE_ENV="/data/home/liqh/soft/QE/env.sh"
 
 printf -v INPUT_DIR_Q '%q' "$INPUT_DIR"
@@ -79,9 +78,7 @@ echo "QE input: ${INPUT_FILE}"
 echo "Requested MPI processes: \$SLURM_NTASKS"
 ulimit -s unlimited
 
-export PATH=${QE_HOME}/bin:/data/home/liqh/.local/bin:/data/home/liqh/bin:/usr/share/Modules/bin:/usr/lpp/mmfs/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
-export LD_LIBRARY_PATH=${QE_HOME}/lib64:/usr/local/lib64:/usr/local/lib:/usr/lib64:/usr/lib:/lib64:/lib
-if ! source ${QE_ENV}; then
+if ! source "${QE_ENV}"; then
     echo "Error: Failed to load the Quantum ESPRESSO environment: ${QE_ENV}" >&2
     exit 1
 fi

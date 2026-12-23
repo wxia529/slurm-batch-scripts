@@ -22,6 +22,8 @@ Use Bash with `#!/usr/bin/env bash`, four-space indentation, uppercase configura
 
 Thread and math-library environment variables should retain their defaults, except that `OMP_NUM_THREADS=1` may be set explicitly. Do not explicitly set or unset `MKL_*`, `OPENBLAS_*`, or `KMP_*` variables.
 
+Per-software environment files (`soft/<software>/env.sh`) are owned and maintained by the cluster software environment maintainers. Submission scripts may source an agreed environment entrypoint, but this repository must not create, edit, deploy, or document the contents and toolchain setup of those files. After an environment refactor is delivered, hand off ongoing ownership to the cluster maintainers. Cluster documentation should describe submission behavior and resource requirements, not per-software environment setup.
+
 When adding a cluster or software, also update `deploy.sh` (`MANAGED_FILES` and source resolution), the `mkdocs.yml` navigation, and Workflow path filters when documentation inputs change.
 
 ## Testing Guidelines

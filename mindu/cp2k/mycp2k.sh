@@ -110,22 +110,23 @@ echo "Requested MPI processes: \$SLURM_NTASKS"
 
 ulimit -s unlimited
 
-export PATH=/slurm/bin:/slurm/sbin:/bin:/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/usr/local/sbin:/home/liqh/soft/cp2k/latest/install/bin
-export LD_LIBRARY_PATH=/slurm/lib:/lib64:/usr/lib64:/usr/local/lib64:/home/liqh/soft/cp2k/latest/install/lib
-
-if ! source /home/liqh/soft/cp2k/latest/install/cp2k_env; then
+if ! source /home/liqh/soft/cp2k/env.sh; then
     echo "Error: Failed to load the CP2K environment." >&2
-    exit 1
-fi
-
-if ! source /share/soft/ucx/1.20.1-gcc13.4/env.sh; then
-    echo "Error: Failed to load the UCX environment." >&2
     exit 1
 fi
 
 export OMPI_MCA_pml=ucx
 export OMPI_MCA_btl=^openib
 export OMP_NUM_THREADS=1
+
+if [[ "\$SLURM_JOB_PARTITION" == "highio" ]]; then
+    export TMPDIR="\${HOME}/tmp/\${SLURM_JOB_ID}"
+    if ! mkdir -p "\$TMPDIR"; then
+        echo "Error: Cannot create TMPDIR: \$TMPDIR" >&2
+        exit 1
+    fi
+    export OMPI_MCA_orte_tmpdir_base="\$TMPDIR"
+fi
 
 if ! command -v cp2k.psmp >/dev/null 2>&1; then
     echo "Error: cp2k.psmp is unavailable after loading the CP2K environment." >&2

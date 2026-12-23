@@ -88,8 +88,6 @@ fi
 
 TASKS_PER_NODE=32
 TASKS=$((NODES * TASKS_PER_NODE))
-ORCA_HOME="/home/liqh/soft/orca/orca_6_1_1_linux_x86-64_shared_openmpi418_nodmrg"
-OPENMPI_ENV="/home/liqh/soft/openmpi/4.1.6-gcc13.4/env.sh"
 
 printf -v INPUT_DIR_Q '%q' "$INPUT_DIR"
 printf -v INPUT_NAME_Q '%q' "$INPUT_NAME"
@@ -112,20 +110,25 @@ echo "Requested tasks: \$SLURM_NTASKS"
 
 ulimit -s unlimited
 
-# 清空原路径内容并重建固定运行环境
-export PATH=/slurm/bin:/slurm/sbin:/bin:/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/usr/local/sbin:${ORCA_HOME}
-export LD_LIBRARY_PATH=/slurm/lib:/lib64:/usr/lib64:/usr/local/lib64:${ORCA_HOME}
-
-if ! source ${OPENMPI_ENV}; then
-    echo "Error: Failed to load the OpenMPI environment: ${OPENMPI_ENV}" >&2
+if ! source /home/liqh/soft/orca/env.sh; then
+    echo "Error: Failed to load the ORCA environment." >&2
     exit 1
 fi
 export OMPI_MCA_pml=ucx
 export OMPI_MCA_btl=^openib
 
+if [[ "\$SLURM_JOB_PARTITION" == "highio" ]]; then
+    export TMPDIR="\${HOME}/tmp/\${SLURM_JOB_ID}"
+    if ! mkdir -p "\$TMPDIR"; then
+        echo "Error: Cannot create TMPDIR: \$TMPDIR" >&2
+        exit 1
+    fi
+    export OMPI_MCA_orte_tmpdir_base="\$TMPDIR"
+fi
+
 cd ${INPUT_DIR_Q} || exit 1
 
-${ORCA_HOME}/orca ${INPUT_NAME_Q} > ${LOG_FILE_Q} 2> ${ERROR_FILE_Q}
+"\${ORCA_HOME}/orca" ${INPUT_NAME_Q} > ${LOG_FILE_Q} 2> ${ERROR_FILE_Q}
 STATUS=\$?
 
 echo "ORCA job \$SLURM_JOB_ID finished with status \$STATUS at \$(date)"

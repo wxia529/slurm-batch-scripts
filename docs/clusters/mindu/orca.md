@@ -15,37 +15,12 @@
 7. Slurm 作业名称使用输入文件名去掉扩展名后的名称
 8. ORCA 并行设置由输入文件控制，提交脚本不检查也不修改 `%pal`
 
-## 软件与运行环境
+## 软件版本及启动方式
 
 1. ORCA 版本固定为 `6.1.1`
-2. ORCA 安装目录固定为：
-
-    ```text
-    /home/liqh/soft/orca/orca_6_1_1_linux_x86-64_shared_openmpi418_nodmrg
-    ```
-
-3. OpenMPI 环境固定为：
-
-    ```text
-    /home/liqh/soft/openmpi/4.1.6-gcc13.4/env.sh
-    ```
-
-4. 加载软件环境前必须覆盖原有的 `PATH` 和 `LD_LIBRARY_PATH`，不能在用户原环境后追加
-5. `PATH` 固定重建为：
-
-    ```text
-    /slurm/bin:/slurm/sbin:/bin:/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/usr/local/sbin:/home/liqh/soft/orca/orca_6_1_1_linux_x86-64_shared_openmpi418_nodmrg
-    ```
-
-6. `LD_LIBRARY_PATH` 固定重建为：
-
-    ```text
-    /slurm/lib:/lib64:/usr/lib64:/usr/local/lib64:/home/liqh/soft/orca/orca_6_1_1_linux_x86-64_shared_openmpi418_nodmrg
-    ```
-
-7. 完成路径重建后加载 `/home/liqh/soft/openmpi/4.1.6-gcc13.4/env.sh`，加载失败时立即退出
-8. 固定设置 `OMPI_MCA_pml=ucx` 和 `OMPI_MCA_btl=^openib`
-9. 使用 ORCA 完整路径直接启动，不通过 `mpirun`
+2. 固定设置 `OMPI_MCA_pml=ucx` 和 `OMPI_MCA_btl=^openib`
+3. `highio` 分区使用 `${HOME}/tmp/${SLURM_JOB_ID}` 作为 `TMPDIR` 和 `OMPI_MCA_orte_tmpdir_base`，启动时自动创建
+4. 使用 ORCA 完整路径直接启动，不通过 `mpirun`
 
 ## 输出和提交记录
 

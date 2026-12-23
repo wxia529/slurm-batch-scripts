@@ -65,9 +65,7 @@ echo "Running on node(s): \$SLURM_NODELIST"
 echo "Requested CPUs per task: \$SLURM_CPUS_PER_TASK"
 ulimit -s unlimited
 
-export PATH=/data/home/liqh/.local/bin:/data/home/liqh/bin:/usr/share/Modules/bin:/usr/lpp/mmfs/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
-export LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:/usr/lib64:/usr/lib:/lib64:/lib
-if ! source ${RASPA_ENV}; then
+if ! source "${RASPA_ENV}"; then
     echo "Error: Failed to load the RASPA3 environment: ${RASPA_ENV}" >&2
     exit 1
 fi

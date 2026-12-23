@@ -111,23 +111,22 @@ echo "Requested tasks: \$SLURM_NTASKS"
 
 ulimit -s unlimited
 
-export PATH=/slurm/bin:/slurm/sbin:/bin:/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/usr/local/sbin:/home/liqh/soft/dftd3:/share/soft/ucx/1.20.1-gcc13.4/bin
-export LD_LIBRARY_PATH=/slurm/lib:/lib64:/usr/lib64:/usr/local/lib64:/share/soft/ucx/1.20.1-gcc13.4/lib
-if ! source /home/liqh/soft/.setup_conda; then
-    echo "Error: Failed to load the Conda setup." >&2
-    exit 1
-fi
-if ! conda activate gpaw-26.11; then
-    echo "Error: Failed to activate the gpaw-26.11 environment." >&2
-    exit 1
-fi
-if ! source /home/liqh/soft/toolchain/GPAW/install/setup; then
-    echo "Error: Failed to load the GPAW toolchain setup." >&2
+if ! source /home/liqh/soft/gpaw/env.sh; then
+    echo "Error: Failed to load the GPAW environment." >&2
     exit 1
 fi
 
 export OMPI_MCA_btl="^openib"
 export OMP_NUM_THREADS=1
+
+if [[ "\$SLURM_JOB_PARTITION" == "highio" ]]; then
+    export TMPDIR="\${HOME}/tmp/\${SLURM_JOB_ID}"
+    if ! mkdir -p "\$TMPDIR"; then
+        echo "Error: Cannot create TMPDIR: \$TMPDIR" >&2
+        exit 1
+    fi
+    export OMPI_MCA_orte_tmpdir_base="\$TMPDIR"
+fi
 
 if ! command -v gpaw >/dev/null 2>&1; then
     echo "Error: gpaw is unavailable after loading the GPAW environment." >&2

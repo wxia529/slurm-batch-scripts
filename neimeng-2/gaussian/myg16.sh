@@ -105,18 +105,13 @@ echo "Requested CPU cores: \$SLURM_CPUS_PER_TASK"
 
 ulimit -s unlimited
 
-# Gaussian 环境
-export g16root=/data/home/liqh/soft/gaussian/16.C01
-
-if [[ ! -r "\${g16root}/g16/bsd/g16.profile" || ! -x "\${g16root}/g16/g16" ]]; then
-    echo "Error: Gaussian profile or executable is unavailable." >&2
+GAUSSIAN_ENV="/data/home/liqh/soft/gaussian/env.sh"
+if ! source "\${GAUSSIAN_ENV}"; then
+    echo "Error: Failed to load the Gaussian environment: \${GAUSSIAN_ENV}" >&2
     exit 1
 fi
-
-# 避免 g16.profile 中未定义的 PERLLIB 触发错误
-set +u
-if ! source "\${g16root}/g16/bsd/g16.profile"; then
-    echo "Error: Failed to load the Gaussian environment." >&2
+if [[ ! -x "\${GAUSSIAN_EXECUTABLE:-}" ]]; then
+    echo "Error: Gaussian executable is unavailable after loading \${GAUSSIAN_ENV}." >&2
     exit 1
 fi
 
@@ -163,7 +158,7 @@ echo "GAUSS_SCRDIR: \$GAUSS_SCRDIR"
 cd ${INPUT_DIR_Q} || exit 1
 
 # 运行 Gaussian
-"\${g16root}/g16/g16" < ${INPUT_NAME_Q} > ${LOG_FILE_Q} &
+"\${GAUSSIAN_EXECUTABLE}" < ${INPUT_NAME_Q} > ${LOG_FILE_Q} &
 GAUSSIAN_PID=\$!
 wait "\${GAUSSIAN_PID}"
 STATUS=\$?

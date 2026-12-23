@@ -135,11 +135,9 @@ VASP_COMMAND="vasp_${VASP_TYPE}"
 OUTPUT_FILE="log"
 ERROR_FILE="vasp.err"
 if [[ "$QUEUE" == "highio" ]]; then
-    VASP_BIN="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro-NoHDF5/bin"
-    TOOLCHAIN_ENV="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro-NoHDF5/env.sh"
+    VASP_ENV="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro-NoHDF5/env.sh"
 else
-    VASP_BIN="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/bin"
-    TOOLCHAIN_ENV="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/env.sh"
+    VASP_ENV="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/env.sh"
 fi
 
 printf -v TASK_DIR_Q '%q' "$TASK_DIR"
@@ -160,12 +158,8 @@ echo "Requested MPI processes: \$SLURM_NTASKS"
 
 ulimit -s unlimited
 
-# 清空原路径内容并重建固定运行环境
-export PATH=/slurm/bin:/slurm/sbin:/bin:/usr/bin:/usr/local/bin:/sbin:/usr/sbin:/usr/local/sbin:/home/liqh/soft/vaspkit.1.5.1/bin:${VASP_BIN}
-export LD_LIBRARY_PATH=/slurm/lib:/lib64:/usr/lib64:/usr/local/lib64
-
-if ! source ${TOOLCHAIN_ENV}; then
-    echo "Error: Failed to load the VASP toolchain environment: ${TOOLCHAIN_ENV}" >&2
+if ! source ${VASP_ENV}; then
+    echo "Error: Failed to load the VASP environment: ${VASP_ENV}" >&2
     exit 1
 fi
 

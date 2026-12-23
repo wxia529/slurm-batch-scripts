@@ -98,9 +98,7 @@ echo "Running on node(s): \$SLURM_NODELIST"
 echo "Requested MPI processes: \$SLURM_NTASKS"
 ulimit -s unlimited
 
-export PATH=${VASP_HOME}/bin:/data/home/liqh/.local/bin:/data/home/liqh/bin:/usr/share/Modules/bin:/usr/lpp/mmfs/bin:/usr/local/bin:/usr/bin:/usr/local/sbin:/usr/sbin
-export LD_LIBRARY_PATH=/usr/local/lib64:/usr/local/lib:/usr/lib64:/usr/lib:/lib64:/lib
-if ! source ${VASP_ENV}; then
+if ! source "${VASP_ENV}"; then
     echo "Error: Failed to load the VASP environment: ${VASP_ENV}" >&2
     exit 1
 fi
