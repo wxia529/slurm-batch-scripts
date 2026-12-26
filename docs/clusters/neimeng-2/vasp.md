@@ -4,7 +4,7 @@
 
 提交时会在当前目录生成并保留完整的 `myvasp-tmp`，可执行 `sbatch myvasp-tmp` 重提相同作业；再次运行 `myvasp.sh` 会覆盖该文件。
 
-1. VASP 版本为 `6.6.1-vtst-sol-cp-pro`，程序目录为 `/data/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/bin`
+1. VASP 版本为 `6.6.1-vtst-sol-cp-pro`。作业启动时检查所选程序，找不到时立即退出。MPI 使用检查得到的完整路径启动程序。
 2. 每个节点固定使用 40 个核心，支持多节点 MPI
 3. 固定使用 `p1` 分区
 4. 支持 `std`、`gam` 和 `ncl`，默认使用 `std`

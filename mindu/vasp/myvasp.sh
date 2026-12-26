@@ -158,14 +158,23 @@ echo "Requested MPI processes: \$SLURM_NTASKS"
 
 ulimit -s unlimited
 
-if ! source ${VASP_ENV}; then
+if ! source "${VASP_ENV}"; then
     echo "Error: Failed to load the VASP environment: ${VASP_ENV}" >&2
+    exit 1
+fi
+
+if ! command -v mpirun >/dev/null 2>&1; then
+    echo "Error: mpirun is unavailable." >&2
+    exit 1
+fi
+if ! VASP_BIN=\$(type -P "${VASP_COMMAND}"); then
+    echo "Error: VASP executable is unavailable." >&2
     exit 1
 fi
 
 cd ${TASK_DIR_Q} || exit 1
 
-mpirun -n ${MPI_PROCESSES} ${VASP_COMMAND} >> ${OUTPUT_FILE} 2> ${ERROR_FILE}
+mpirun -n ${MPI_PROCESSES} "\$VASP_BIN" >> ${OUTPUT_FILE} 2> ${ERROR_FILE}
 STATUS=\$?
 
 echo "VASP job \$SLURM_JOB_ID finished with status \$STATUS at \$(date)"

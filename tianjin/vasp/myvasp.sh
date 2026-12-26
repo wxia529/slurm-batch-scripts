@@ -78,8 +78,7 @@ JOB_NAME=$(basename -- "$TASK_DIR")
 VASP_COMMAND="vasp_${VASP_TYPE}"
 OUTPUT_FILE="log"
 ERROR_FILE="vasp.err"
-VASP_HOME="/data/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro"
-VASP_ENV="${VASP_HOME}/env.sh"
+VASP_ENV="/data/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/env.sh"
 
 printf -v TASK_DIR_Q '%q' "$TASK_DIR"
 TMP_SCRIPT="${PWD}/myvasp-tmp"
@@ -108,13 +107,13 @@ if ! command -v mpirun >/dev/null 2>&1; then
     echo "Error: mpirun is unavailable after loading ${VASP_ENV}." >&2
     exit 1
 fi
-if [[ ! -x "${VASP_HOME}/bin/${VASP_COMMAND}" ]]; then
-    echo "Error: VASP executable is unavailable: ${VASP_HOME}/bin/${VASP_COMMAND}" >&2
+if ! VASP_BIN=\$(type -P "${VASP_COMMAND}"); then
+    echo "Error: VASP executable is unavailable: ${VASP_COMMAND}" >&2
     exit 1
 fi
 
 cd ${TASK_DIR_Q} || exit 1
-mpirun -n ${MPI_PROCESSES} ${VASP_COMMAND} >> ${OUTPUT_FILE} 2> ${ERROR_FILE}
+mpirun -n ${MPI_PROCESSES} "\$VASP_BIN" >> ${OUTPUT_FILE} 2> ${ERROR_FILE}
 STATUS=\$?
 echo "VASP job \$SLURM_JOB_ID finished with status \$STATUS at \$(date)"
 exit \$STATUS

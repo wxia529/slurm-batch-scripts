@@ -133,6 +133,11 @@ if ! command -v cp2k.psmp >/dev/null 2>&1; then
     exit 1
 fi
 
+if ! command -v mpirun >/dev/null 2>&1; then
+    echo "Error: mpirun is unavailable." >&2
+    exit 1
+fi
+
 cd ${INPUT_DIR_Q} || exit 1
 
 mpirun -n ${MPI_PROCESSES} cp2k.psmp ${INPUT_NAME_Q} > ${OUTPUT_FILE_Q} 2> ${ERROR_FILE_Q}

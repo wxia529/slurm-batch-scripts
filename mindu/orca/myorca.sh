@@ -126,6 +126,15 @@ if [[ "\$SLURM_JOB_PARTITION" == "highio" ]]; then
     export OMPI_MCA_orte_tmpdir_base="\$TMPDIR"
 fi
 
+if ! command -v mpirun >/dev/null 2>&1; then
+    echo "Error: mpirun is unavailable." >&2
+    exit 1
+fi
+if [[ "\${ORCA_HOME:-}" != /* || ! -x "\${ORCA_HOME}/orca" ]]; then
+    echo "Error: ORCA executable is unavailable." >&2
+    exit 1
+fi
+
 cd ${INPUT_DIR_Q} || exit 1
 
 "\${ORCA_HOME}/orca" ${INPUT_NAME_Q} > ${LOG_FILE_Q} 2> ${ERROR_FILE_Q}

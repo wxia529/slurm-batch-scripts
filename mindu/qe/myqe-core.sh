@@ -100,6 +100,15 @@ if ! source /home/liqh/soft/QE/env.sh; then
 fi
 export OMP_NUM_THREADS=1
 
+if [[ "${LAUNCH_MODE}" == "mpi" ]] && ! command -v mpirun >/dev/null 2>&1; then
+    echo "Error: mpirun is unavailable." >&2
+    exit 1
+fi
+if ! type -P ${PROGRAM_Q} >/dev/null 2>&1; then
+    echo "Error: QE executable is unavailable." >&2
+    exit 1
+fi
+
 cd ${INPUT_DIR_Q} || exit 1
 ${RUN_COMMAND}
 STATUS=\$?

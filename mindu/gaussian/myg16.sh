@@ -155,6 +155,11 @@ trap 'terminate HUP 129' HUP
 echo "GAUSS_SCRDIR: \$GAUSS_SCRDIR"
 
 # 进入输入文件所在目录
+if ! type -P g16 >/dev/null 2>&1; then
+    echo "Error: GAUSSIAN executable is unavailable." >&2
+    exit 1
+fi
+
 cd ${INPUT_DIR_Q} || exit 1
 
 # 运行 Gaussian
