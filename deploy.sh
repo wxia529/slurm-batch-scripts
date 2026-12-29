@@ -981,6 +981,13 @@ for RELATIVE_PATH in "${MANAGED_FILES[@]}"; do
     PREVIOUSLY_MANAGED["$RELATIVE_PATH"]=1
 done
 
+# Retire only the former managed QE wrapper after the install audit.
+RETIRE_QE_FD=false
+if [[ -n "${PREVIOUSLY_MANAGED[qe/myfd.sh]:-}" ]]; then
+    RETIRE_QE_FD=true
+    unset 'PREVIOUSLY_MANAGED[qe/myfd.sh]'
+fi
+
 NEXT_MANIFEST="${STAGING_DIR}/next-manifest"
 {
     printf 'cluster=%s\n' "$CLUSTER"
@@ -999,6 +1006,10 @@ fi
 for RELATIVE_PATH in "${MANAGED_FILES[@]}"; do
     unlock_parents_and_file "$RELATIVE_PATH"
 done
+if [[ "$RETIRE_QE_FD" == true ]]; then
+    unlock_parents_and_file "qe/myfd.sh"
+    rm -f -- "${TARGET_DIR}/qe/myfd.sh"
+fi
 failpoint after-unlock
 
 # The manifest is published before file replacement so a partial install stays

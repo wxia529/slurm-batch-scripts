@@ -25,6 +25,13 @@ if (( $# < 4 || $# > 5 )); then
 fi
 
 PROGRAM=$1
+case "$PROGRAM" in
+    pw.x|pp.x|bands.x|dos.x|projwfc.x|ph.x|q2r.x|matdyn.x|neb.x) ;;
+    *)
+        echo "Error: Unsupported QE program: $PROGRAM" >&2
+        exit 1
+        ;;
+esac
 ERROR_FILE=$2
 TMP_SCRIPT_NAME=$3
 INPUT_ARG=$4
@@ -55,11 +62,7 @@ printf -v OUTPUT_FILE_Q '%q' "$OUTPUT_FILE"
 printf -v ERROR_FILE_Q '%q' "$ERROR_FILE"
 printf -v PROGRAM_Q '%q' "$PROGRAM"
 
-if [[ "$PROGRAM" == "fdvib" ]]; then
-    RUN_COMMAND="${PROGRAM_Q} -inp ${INPUT_NAME_Q} > ${OUTPUT_FILE_Q} 2> ${ERROR_FILE_Q}"
-else
-    RUN_COMMAND="mpirun -n ${MPI_PROCESSES} ${PROGRAM_Q} -inp ${INPUT_NAME_Q} > ${OUTPUT_FILE_Q} 2> ${ERROR_FILE_Q}"
-fi
+RUN_COMMAND="mpirun -n ${MPI_PROCESSES} ${PROGRAM_Q} -inp ${INPUT_NAME_Q} > ${OUTPUT_FILE_Q} 2> ${ERROR_FILE_Q}"
 
 TMP_SCRIPT="${PWD}/${TMP_SCRIPT_NAME}"
 

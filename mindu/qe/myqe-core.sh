@@ -25,6 +25,13 @@ if (( $# < 4 || $# > 6 )); then
 fi
 
 PROGRAM=$1
+case "$PROGRAM" in
+    pw.x|pp.x|bands.x|dos.x|projwfc.x|ph.x|q2r.x|matdyn.x|neb.x) ;;
+    *)
+        echo "Error: Unsupported QE program: $PROGRAM" >&2
+        exit 1
+        ;;
+esac
 ERROR_FILE=$2
 TMP_SCRIPT_NAME=$3
 INPUT_ARG=$4
@@ -58,23 +65,17 @@ JOB_NAME=${INPUT_NAME%.*}
 OUTPUT_FILE="${JOB_NAME}.log"
 MPI_PROCESSES=$((NODES * 32))
 
-case "$PROGRAM" in
-    fdvib) INPUT_MODE="named"; LAUNCH_MODE="driver" ;;
-    neb.x) INPUT_MODE="named"; LAUNCH_MODE="mpi" ;;
-    *)     INPUT_MODE="redirect"; LAUNCH_MODE="mpi" ;;
-esac
-
 printf -v INPUT_DIR_Q '%q' "$INPUT_DIR"
 printf -v INPUT_NAME_Q '%q' "$INPUT_NAME"
 printf -v OUTPUT_FILE_Q '%q' "$OUTPUT_FILE"
 printf -v ERROR_FILE_Q '%q' "$ERROR_FILE"
 printf -v PROGRAM_Q '%q' "$PROGRAM"
 
-if [[ "$LAUNCH_MODE" == "driver" ]]; then
-    RUN_COMMAND="${PROGRAM_Q} -inp ${INPUT_NAME_Q} > ${OUTPUT_FILE_Q} 2> ${ERROR_FILE_Q}"
-elif [[ "$INPUT_MODE" == "redirect" ]]; then
+if [[ "$PROGRAM" != "neb.x" ]]; then
+    INPUT_MODE="redirect"
     RUN_COMMAND="mpirun -n ${MPI_PROCESSES} ${PROGRAM_Q} < ${INPUT_NAME_Q} > ${OUTPUT_FILE_Q} 2> ${ERROR_FILE_Q}"
 else
+    INPUT_MODE="named"
     RUN_COMMAND="mpirun -n ${MPI_PROCESSES} ${PROGRAM_Q} -inp ${INPUT_NAME_Q} > ${OUTPUT_FILE_Q} 2> ${ERROR_FILE_Q}"
 fi
 
@@ -100,7 +101,7 @@ if ! source /home/liqh/soft/QE/env.sh; then
 fi
 export OMP_NUM_THREADS=1
 
-if [[ "${LAUNCH_MODE}" == "mpi" ]] && ! command -v mpirun >/dev/null 2>&1; then
+if ! command -v mpirun >/dev/null 2>&1; then
     echo "Error: mpirun is unavailable." >&2
     exit 1
 fi
@@ -130,7 +131,7 @@ echo "Queue         : $QUEUE"
 echo "Nodes         : $NODES"
 echo "MPI processes : $MPI_PROCESSES"
 echo "Input mode    : $INPUT_MODE"
-echo "Launch mode   : $LAUNCH_MODE"
+echo "Launch mode   : mpi"
 
 if ! command -v sbatch >/dev/null 2>&1 || ! command -v flock >/dev/null 2>&1; then
     echo "Error: sbatch and flock are required." >&2

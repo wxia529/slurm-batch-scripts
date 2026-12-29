@@ -2,7 +2,7 @@
 
 本页所有提交命令均支持将 `-h` 或 `--help` 作为第一个参数查看用法、参数及默认设置；查看帮助不会提交作业或生成文件。
 
-各提交命令会在当前目录生成并保留包含完整 `#SBATCH` 参数的 `*-tmp` 作业脚本，例如 `mypw-tmp`、`myneb-tmp` 和 `myfd-tmp`。可执行 `sbatch mypw-tmp` 等命令重提相同作业；再次运行对应的 QE 提交命令会覆盖该文件。
+各提交命令会在当前目录生成并保留包含完整 `#SBATCH` 参数的 `*-tmp` 作业脚本，例如 `mypw-tmp` 和 `myneb-tmp`。可执行 `sbatch mypw-tmp` 等命令重提相同作业；再次运行对应的 QE 提交命令会覆盖该文件。
 
 1. 使用 QE 7.6，安装目录为 `/home/liqh/soft/QE/qe-7.6`
 2. 支持三个分区：`small`、`community`、`highio`，默认使用 `small`
@@ -32,9 +32,7 @@
 | `myq2r.sh` | `q2r.x` | `myq2r.sh <input_file> [queue] [nodes]` |
 | `mymatdyn.sh` | `matdyn.x` | `mymatdyn.sh <input_file> [queue] [nodes]` |
 | `myneb.sh` | `neb.x` | `myneb.sh <input_file> [queue] [nodes]` |
-| `myfd.sh` | 自定义 `fdvib` | `myfd.sh <input_file> [queue] [nodes]` |
 
-`fdvib` 是单进程驱动程序。作业仍按节点数申请完整资源，但只启动一次 `fdvib -inp <输入文件>`，不使用 `mpirun` 启动多个驱动；其余 QE 模块保持 MPI 启动方式。
 
 ## 示例
 
