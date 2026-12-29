@@ -134,11 +134,7 @@ JOB_NAME=$(basename -- "$TASK_DIR")
 VASP_COMMAND="vasp_${VASP_TYPE}"
 OUTPUT_FILE="log"
 ERROR_FILE="vasp.err"
-if [[ "$QUEUE" == "highio" ]]; then
-    VASP_ENV="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro-NoHDF5/env.sh"
-else
-    VASP_ENV="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/env.sh"
-fi
+VASP_ENV="/home/liqh/soft/vasp/6.6.1-vtst-sol-cp-pro/env.sh"
 
 printf -v TASK_DIR_Q '%q' "$TASK_DIR"
 

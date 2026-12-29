@@ -21,7 +21,9 @@
 
 ## VASP 版本和运行类型
 
-`small` 和 `community` 分区使用 `6.6.1-vtst-sol-cp-pro`；`highio` 分区使用不含 HDF5 的 `6.6.1-vtst-sol-cp-pro-NoHDF5`。第三个参数只用于选择运行类型，默认值为 `std`。
+`small`、`community` 和 `highio` 分区均默认使用不含 HDF5 的 `6.6.1-vtst-sol-cp-pro`。集群另提供 `6.6.1-vtst-sol-cp-pro-HDF5`，仅在用户明确要求时使用。
+
+第三个参数只用于选择运行类型，默认值为 `std`。
 
 | 参数 | 运行程序 |
 | --- | --- |
